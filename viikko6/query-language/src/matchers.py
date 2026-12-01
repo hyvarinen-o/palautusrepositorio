@@ -12,6 +12,13 @@ class QueryBuilder:
     def has_fewer_than(self, value, attr):
         return QueryBuilder(self._matchers + [HasFewerThan(value, attr)])
 
+    def _with(self, matcher):
+        return QueryBuilder(self._matchers + [matcher])
+
+    def one_of(self, *queries):
+        alternatives = [query.build() for query in queries]
+        return self._with(Or(*alternatives))
+
     def build(self):
         if not self._matchers:
             return All()
