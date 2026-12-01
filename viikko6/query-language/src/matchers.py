@@ -1,4 +1,7 @@
 
+import re
+
+
 class QueryBuilder:
     def __init__(self, matchers=None):
         self._matchers = list(matchers) if matchers is not None else []
@@ -23,6 +26,60 @@ class QueryBuilder:
         if not self._matchers:
             return All()
         return And(*self._matchers)
+
+
+def parse(query):
+    """Parse a query string into a matcher built with QueryBuilder.
+
+    Supported conditions are ``team = NAME``, ``FIELD >= NUMBER`` and
+    ``FIELD < NUMBER``. ``and`` has higher precedence than ``or``.
+    """
+    tokens = query.split()
+    if not tokens:
+        raise ValueError("Query must not be empty")
+
+    alternatives = []
+    builder = QueryBuilder()
+    position = 0
+
+    while position < len(tokens):
+        if position + 2 >= len(tokens):
+            raise ValueError("Expected a field, operator, and value")
+
+        field, operator, value = tokens[position:position + 3]
+        if field == "team" and operator == "=":
+            builder = builder.plays_in(value)
+        elif field in {"goals", "assists", "points"} and operator in {">=", "<"}:
+            if re.fullmatch(r"-?\d+", value) is None:
+                raise ValueError(f"Expected an integer value for {field}: {value}")
+            number = int(value)
+            if operator == ">=":
+                builder = builder.has_at_least(number, field)
+            else:
+                builder = builder.has_fewer_than(number, field)
+        else:
+            raise ValueError(f"Unsupported condition: {field} {operator} {value}")
+
+        position += 3
+        if position == len(tokens):
+            alternatives.append(builder)
+            break
+
+        logical_operator = tokens[position]
+        if logical_operator not in {"and", "or"}:
+            raise ValueError(f"Expected 'and' or 'or', got: {logical_operator}")
+        position += 1
+        if position == len(tokens):
+            raise ValueError(f"Expected a condition after '{logical_operator}'")
+
+        if logical_operator == "or":
+            alternatives.append(builder)
+            builder = QueryBuilder()
+
+    if len(alternatives) == 1:
+        return alternatives[0].build()
+
+    return QueryBuilder().one_of(*alternatives).build()
 
 
 
