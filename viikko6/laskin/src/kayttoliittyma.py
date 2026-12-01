@@ -8,11 +8,40 @@ class Komento(Enum):
     NOLLAUS = 3
     KUMOA = 4
 
+class Summa:
+    def __init__(self, sovelluslogiikka, io):
+        self._sovelluslogiikka = sovelluslogiikka
+        self._io = io
 
+    def suorita(self):
+        self._sovelluslogiikka.plus(self._io)
+
+class Erotus:
+    def __init__(self, sovelluslogiikka, io):
+        self._sovelluslogiikka = sovelluslogiikka
+        self._io = io
+
+    def suorita(self):
+        self._sovelluslogiikka.miinus(self._io)
+
+class Nollaus:
+    def __init__(self, sovelluslogiikka, io):
+        self._sovelluslogiikka = sovelluslogiikka
+        self._io = io
+
+    def suorita(self):
+        self._sovelluslogiikka.nollaa()
+
+        
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._komennot = {
+            Komento.SUMMA: lambda io: Summa(self._sovelluslogiikka, io),
+            Komento.EROTUS: lambda io: Erotus(self._sovelluslogiikka, io),
+            Komento.NOLLAUS: lambda io: Nollaus(self._sovelluslogiikka, io)
+        }
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -62,14 +91,7 @@ class Kayttoliittyma:
         except Exception:
             pass
 
-        if komento == Komento.SUMMA:
-            self._sovelluslogiikka.plus(arvo)
-        elif komento == Komento.EROTUS:
-            self._sovelluslogiikka.miinus(arvo)
-        elif komento == Komento.NOLLAUS:
-            self._sovelluslogiikka.nollaa()
-        elif komento == Komento.KUMOA:
-            pass
+        self._komennot[komento](arvo).suorita()
 
         self._kumoa_painike["state"] = constants.NORMAL
 
