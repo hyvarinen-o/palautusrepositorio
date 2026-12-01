@@ -32,6 +32,12 @@ class Nollaus:
     def suorita(self):
         self._sovelluslogiikka.nollaa()
 
+class Kumoa:
+    def __init__(self, sovelluslogiikka):
+        self._sovelluslogiikka = sovelluslogiikka
+
+    def suorita(self):
+        self._sovelluslogiikka.edellinen()
         
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
@@ -40,7 +46,8 @@ class Kayttoliittyma:
         self._komennot = {
             Komento.SUMMA: lambda io: Summa(self._sovelluslogiikka, io),
             Komento.EROTUS: lambda io: Erotus(self._sovelluslogiikka, io),
-            Komento.NOLLAUS: lambda io: Nollaus(self._sovelluslogiikka, io)
+            Komento.NOLLAUS: lambda io: Nollaus(self._sovelluslogiikka, io),
+            Komento.KUMOA: lambda x: Kumoa(self._sovelluslogiikka) 
         }
 
     def kaynnista(self):
