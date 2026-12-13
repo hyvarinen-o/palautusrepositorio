@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Kivi, paperi, sakset – etusivu">
+          <span class="brand-mark">KPS</span>
+          <span>PIENI PELI<span class="brand-dot">.</span></span>
+        </a>
+        <span class="online"><span class="online-dot"></span> PELI VALMIINA</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">NOPEA KLASSIKKO</p>
+        <h1>Kivi. Paperi.<br><span>Sakset.</span></h1>
+        <p class="intro-copy">Valitse siirtosi ja katsotaan, kumpi vie kierroksen.</p>
+      </section>
+
+      <section class="game-card" aria-label="Peli">
+        <div class="mode-row">
+          <label for="mode">PELIMUOTO</label>
+          <select id="mode">
+            <option value="b">Sinä vastaan helppo tekoäly</option>
+            <option value="c">Sinä vastaan muistava tekoäly</option>
+            <option value="a">Kaksi pelaajaa</option>
+          </select>
+        </div>
+
+        <div class="scoreboard" aria-live="polite">
+          <div class="score-side">
+            <span id="player-label" class="score-label">SINÄ</span>
+            <strong id="player-score">0</strong>
+          </div>
+          <div class="score-divider"><span>:</span><small id="draw-score">0 TASAPELIÄ</small></div>
+          <div class="score-side score-side-right">
+            <span id="opponent-label" class="score-label">TEKOÄLY</span>
+            <strong id="opponent-score">0</strong>
+          </div>
+        </div>
+
+        <div class="round-result" id="round-result" aria-live="polite">
+          <span class="result-icon">✳</span>
+          <span>Valitse siirtosi aloittaaksesi</span>
+        </div>
+
+        <div class="move-area">
+          <p id="move-instruction">MIKÄ ON SIIRTOSI?</p>
+          <div class="moves" id="player-moves">
+            <button class="move-button" data-move="k" aria-label="Valitse kivi"><span class="move-emoji">✊</span><span>Kivi</span><kbd>K</kbd></button>
+            <button class="move-button" data-move="p" aria-label="Valitse paperi"><span class="move-emoji">✋</span><span>Paperi</span><kbd>P</kbd></button>
+            <button class="move-button" data-move="s" aria-label="Valitse sakset"><span class="move-emoji">✌️</span><span>Sakset</span><kbd>S</kbd></button>
+          </div>
+          <div class="opponent-move" id="opponent-move" hidden>
+            <span>PELAAJA 2</span>
+            <div class="moves compact-moves">
+              <button class="move-button" data-opponent-move="k" aria-label="Pelaajan 2 kivi"><span class="move-emoji">✊</span><span>Kivi</span></button>
+              <button class="move-button" data-opponent-move="p" aria-label="Pelaajan 2 paperi"><span class="move-emoji">✋</span><span>Paperi</span></button>
+              <button class="move-button" data-opponent-move="s" aria-label="Pelaajan 2 sakset"><span class="move-emoji">✌️</span><span>Sakset</span></button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <span><span class="key-icon">↵</span> Peli jatkuu niin kauan kuin haluat</span>
+          <button class="reset-button" id="reset">Aloita alusta <span aria-hidden="true">↺</span></button>
+        </footer>
+      </section>
+
+      <p class="page-note">Kivi voittaa sakset · sakset voittaa paperin · paperi voittaa kiven</p>
+    </main>
+  </body>
+</html>
