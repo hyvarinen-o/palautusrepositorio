@@ -13,6 +13,7 @@ from tuomari import Tuomari
 WEB_DIR = Path(__file__).parent / "web"
 PELIT = {}
 SIIRROT = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+VOITTOON_TARVITTAVAT_KIERROKSET = 5
 
 
 def uusi_peli(tyyppi):
@@ -74,6 +75,10 @@ class Pelipalvelin(BaseHTTPRequestHandler):
                 self._json_vastaus(self._pelin_tiedot(peli))
                 return
 
+            if self._voittaja(peli) is not None:
+                self._json_vastaus({"error": "Peli on päättynyt. Aloita uusi peli."}, status=409)
+                return
+
             if peli is None:
                 raise ValueError("Valitse ensin pelimuoto")
 
@@ -132,12 +137,23 @@ class Pelipalvelin(BaseHTTPRequestHandler):
         tuomari = peli["tuomari"]
         return {
             "mode": peli["tyyppi"],
+            "winner": self._voittaja(peli),
             "score": {
                 "player": tuomari.ekan_pisteet,
                 "opponent": tuomari.tokan_pisteet,
                 "draws": tuomari.tasapelit,
             },
         }
+
+    def _voittaja(self, peli):
+        if peli is None:
+            return None
+        tuomari = peli["tuomari"]
+        if tuomari.ekan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET:
+            return "player"
+        if tuomari.tokan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET:
+            return "opponent"
+        return None
 
     def _json_vastaus(self, data, status=200):
         sisalto = json.dumps(data, ensure_ascii=False).encode("utf-8")

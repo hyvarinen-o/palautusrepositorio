@@ -10,7 +10,10 @@ const resultText = resultBox.querySelector('span:last-child');
 const moveInstruction = document.querySelector('#move-instruction');
 const playerMoves = document.querySelector('#player-moves');
 const opponentMoveArea = document.querySelector('#opponent-move');
+const moveButtons = document.querySelectorAll('[data-move], [data-opponent-move]');
+const onlineStatus = document.querySelector('.online');
 let selectedMove = null;
+let gameOver = false;
 
 const moveNames = { k: 'Kivi', p: 'Paperi', s: 'Sakset' };
 
@@ -28,6 +31,7 @@ async function request(data = null) {
 function updateGame(game) {
   if (game.mode) modeSelect.value = game.mode;
   const multiplayer = game.mode === 'a';
+  gameOver = Boolean(game.winner);
   playerLabel.textContent = multiplayer ? 'PELAAJA 1' : 'SINÄ';
   opponentLabel.textContent = multiplayer ? 'PELAAJA 2' : 'TEKOÄLY';
   playerScore.textContent = game.score.player;
@@ -38,13 +42,29 @@ function updateGame(game) {
     ? (selectedMove ? 'PELAAJA 2, VALITSE SIIRTOSI' : 'PELAAJA 1, VALITSE SIIRTOSI')
     : 'MIKÄ ON SIIRTOSI?';
   playerMoves.hidden = multiplayer && selectedMove !== null;
+  moveButtons.forEach((button) => { button.disabled = gameOver; });
+  onlineStatus.innerHTML = gameOver
+    ? '<span class="online-dot"></span> PELI PÄÄTTYNYT'
+    : '<span class="online-dot"></span> PELI VALMIINA';
 
   if (game.round) {
     const tone = game.round.result.includes('Tasapeli') ? 'draw'
       : game.round.result.includes('Sinä voitit') || game.round.result.includes('Pelaaja 1 voitti') ? 'win' : 'loss';
     resultBox.dataset.tone = tone;
     resultIcon.textContent = tone === 'draw' ? '＝' : tone === 'win' ? '✳' : '↗';
-    resultText.textContent = `${game.round.result} ${moveNames[game.round.playerMove]} vastaan ${moveNames[game.round.opponentMove]}.`;
+    if (game.winner) {
+      const voittaja = game.winner === 'player'
+        ? (multiplayer ? 'Pelaaja 1' : 'Sinä')
+        : (multiplayer ? 'Pelaaja 2' : 'Tietokone');
+      const loppuviesti = voittaja === 'Sinä'
+        ? 'Sinä voitit pelin viidellä kierrosvoitolla!'
+        : `${voittaja} voitti pelin viidellä kierrosvoitolla!`;
+      resultIcon.textContent = '★';
+      resultBox.dataset.tone = game.winner === 'player' ? 'win' : 'loss';
+      resultText.textContent = loppuviesti;
+    } else {
+      resultText.textContent = `${game.round.result} ${moveNames[game.round.playerMove]} vastaan ${moveNames[game.round.opponentMove]}.`;
+    }
   } else if (!selectedMove) {
     delete resultBox.dataset.tone;
     resultIcon.textContent = '✳';
@@ -53,6 +73,7 @@ function updateGame(game) {
 }
 
 async function play(move, opponentMove = null) {
+  if (gameOver) return;
   try {
     const game = await request({ playerMove: move, opponentMove });
     selectedMove = null;
@@ -99,6 +120,7 @@ modeSelect.addEventListener('change', async () => {
 
 document.querySelector('#reset').addEventListener('click', async () => {
   selectedMove = null;
+  gameOver = false;
   try {
     updateGame(await request({ action: 'reset' }));
     resultBox.removeAttribute('data-tone');
@@ -109,7 +131,7 @@ document.querySelector('#reset').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input, select, textarea, button')) return;
+  if (gameOver || event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input, select, textarea, button')) return;
   const move = { k: 'k', p: 'p', s: 's' }[event.key.toLowerCase()];
   if (!move) return;
   if (modeSelect.value === 'a' && selectedMove) {

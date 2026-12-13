@@ -49,6 +49,7 @@ select { padding: 8px 28px 8px 10px; border: 0; outline: 0; color: var(--ink); b
 .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
 .move-button { position: relative; min-height: 96px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; border: 1px solid #e9e7df; border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; transition: border-color .16s, background .16s, transform .16s, box-shadow .16s; }
 .move-button:hover { transform: translateY(-2px); border-color: #abc1af; background: #fbfdf9; box-shadow: 0 5px 15px #3d6c5010; }
+.move-button:disabled { cursor: not-allowed; opacity: .55; transform: none; box-shadow: none; }
 .move-button:focus-visible, select:focus-visible, .reset-button:focus-visible { outline: 3px solid #6f977a66; outline-offset: 3px; }
 .move-emoji { font-size: 27px; line-height: 1.2; }
 .move-button > span:nth-child(2) { font-size: 12px; font-weight: 600; }

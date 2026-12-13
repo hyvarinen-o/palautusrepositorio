@@ -2,7 +2,8 @@
 
 Testit käynnistävät sovelluksen itse, avaavat Chromiumin ja sulkevat molemmat
 testien jälkeen. Ne kattavat aloitusnäkymän, molemmat tekoälyt, kaksinpelin,
-kierroksen tuloksen, tasapelin sekä pisteiden nollauksen.
+kierroksen tuloksen, tasapelin, pisteiden nollauksen sekä pelin päättymisen,
+kun jompikumpi osapuoli saavuttaa viisi kierrosvoittoa.
 
 Asenna riippuvuudet ja Browser-kirjaston selaimet projektin juuresta:
 

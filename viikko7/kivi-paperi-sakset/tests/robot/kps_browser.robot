@@ -54,6 +54,39 @@ Tasapeli kasvattaa tasapelien määrää
     Wait Until Element Contains    css:#draw-score    1 TASAPELI
     Element Should Contain    css:.round-result    Tasapeli!
 
+Viisi kierrosvoittoa päättää pelin
+    Pelaa ja odota pisteisiin    s    1
+    Pelaa ja odota pisteisiin    k    2
+    Pelaa ja odota pisteisiin    p    3
+    Pelaa ja odota pisteisiin    s    4
+    Pelaa ja odota pisteisiin    k    5
+    Wait Until Element Contains    css:.round-result    Sinä voitit pelin viidellä kierrosvoitolla!
+    Element Should Be Disabled    css:button[data-move="k"]
+    Element Should Be Disabled    css:button[data-move="p"]
+    Element Should Be Disabled    css:button[data-move="s"]
+    Element Text Should Be    css:#player-score    5
+
+Peli voidaan aloittaa uudelleen voiton jälkeen
+    Pelaa ja odota pisteisiin    s    1
+    Pelaa ja odota pisteisiin    k    2
+    Pelaa ja odota pisteisiin    p    3
+    Pelaa ja odota pisteisiin    s    4
+    Pelaa ja odota pisteisiin    k    5
+    Wait Until Element Contains    css:.round-result    Sinä voitit pelin viidellä kierrosvoitolla!
+    Click Element    css:#reset
+    Wait Until Element Contains    css:#player-score    0
+    Element Should Be Enabled    css:button[data-move="k"]
+
+Viisi tekoälyn kierrosvoittoa päättää pelin
+    Pelaa ja odota vastustajan pisteisiin    k    1
+    Pelaa ja odota vastustajan pisteisiin    p    2
+    Pelaa ja odota vastustajan pisteisiin    s    3
+    Pelaa ja odota vastustajan pisteisiin    k    4
+    Pelaa ja odota vastustajan pisteisiin    p    5
+    Wait Until Element Contains    css:.round-result    Tietokone voitti pelin viidellä kierrosvoitolla!
+    Element Should Be Disabled    css:button[data-move="k"]
+    Element Text Should Be    css:#opponent-score    5
+
 *** Keywords ***
 Käynnistä sovellus
     ${python}=    Evaluate    sys.executable    modules=sys
@@ -72,3 +105,13 @@ Palvelin vastaa
     ${python}=    Evaluate    sys.executable    modules=sys
     ${tulos}=    Run Process    ${python}    -c    import urllib.request; urllib.request.urlopen('${BASE_URL}')
     Should Be Equal As Integers    ${tulos.rc}    0
+
+Pelaa ja odota pisteisiin
+    [Arguments]    ${siirto}    ${pisteet}
+    Click Element    css:button[data-move="${siirto}"]
+    Wait Until Element Contains    css:#player-score    ${pisteet}    timeout=5 s
+
+Pelaa ja odota vastustajan pisteisiin
+    [Arguments]    ${siirto}    ${pisteet}
+    Click Element    css:button[data-move="${siirto}"]
+    Wait Until Element Contains    css:#opponent-score    ${pisteet}    timeout=5 s
