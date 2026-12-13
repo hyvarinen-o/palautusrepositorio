@@ -61,6 +61,8 @@ Viisi kierrosvoittoa päättää pelin
     Pelaa ja odota pisteisiin    s    4
     Pelaa ja odota pisteisiin    k    5
     Wait Until Element Contains    css:.round-result    Sinä voitit pelin viidellä kierrosvoitolla!
+    ${reset_luokat}=    Get Element Attribute    css:#reset    class
+    Should Contain    ${reset_luokat}    reset-button-prominent
     Element Should Be Disabled    css:button[data-move="k"]
     Element Should Be Disabled    css:button[data-move="p"]
     Element Should Be Disabled    css:button[data-move="s"]
@@ -76,6 +78,8 @@ Peli voidaan aloittaa uudelleen voiton jälkeen
     Click Element    css:#reset
     Wait Until Element Contains    css:#player-score    0
     Element Should Be Enabled    css:button[data-move="k"]
+    ${reset_luokat}=    Get Element Attribute    css:#reset    class
+    Should Not Contain    ${reset_luokat}    reset-button-prominent
 
 Viisi tekoälyn kierrosvoittoa päättää pelin
     Pelaa ja odota vastustajan pisteisiin    k    1

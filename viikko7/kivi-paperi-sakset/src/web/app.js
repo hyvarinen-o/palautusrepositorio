@@ -32,6 +32,7 @@ function updateGame(game) {
   if (game.mode) modeSelect.value = game.mode;
   const multiplayer = game.mode === 'a';
   gameOver = Boolean(game.winner);
+  document.querySelector('#reset').classList.toggle('reset-button-prominent', gameOver);
   playerLabel.textContent = multiplayer ? 'PELAAJA 1' : 'SINÄ';
   opponentLabel.textContent = multiplayer ? 'PELAAJA 2' : 'TEKOÄLY';
   playerScore.textContent = game.score.player;
