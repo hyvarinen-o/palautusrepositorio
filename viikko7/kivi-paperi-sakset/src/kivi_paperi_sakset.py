@@ -1,4 +1,5 @@
 from tuomari import Tuomari
+from pelisaannot import SIIRROT
 
 
 class KiviPaperiSakset:
@@ -29,4 +30,4 @@ class KiviPaperiSakset:
         pass
 
     def _onko_ok_siirto(self, siirto):
-        return siirto in ("k", "p", "s")
+        return siirto in SIIRROT

@@ -5,22 +5,17 @@ import json
 from pathlib import Path
 import uuid
 
-from tekoaly import Tekoaly
-from tekoaly_parannettu import TekoalyParannettu
 from tuomari import Tuomari
+from pelitehdas import luo_tekoaly
+from pelisaannot import SIIRROT, VOITON_EROVAATIMUS, VOITTOON_TARVITTAVAT_KIERROKSET
 
 
 WEB_DIR = Path(__file__).parent / "web"
 PELIT = {}
-SIIRROT = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-VOITTOON_TARVITTAVAT_KIERROKSET = 3
 
 
 def uusi_peli(tyyppi):
-    if tyyppi not in ("a", "b", "c"):
-        raise ValueError("Tuntematon pelimuoto")
-
-    tekoaly = Tekoaly() if tyyppi == "b" else TekoalyParannettu(10) if tyyppi == "c" else None
+    tekoaly = luo_tekoaly(tyyppi)
     return {"tyyppi": tyyppi, "tuomari": Tuomari(), "tekoaly": tekoaly}
 
 
@@ -138,6 +133,8 @@ class Pelipalvelin(BaseHTTPRequestHandler):
         return {
             "mode": peli["tyyppi"],
             "winner": self._voittaja(peli),
+            "roundsToWin": VOITTOON_TARVITTAVAT_KIERROKSET,
+            "winLead": VOITON_EROVAATIMUS,
             "score": {
                 "player": tuomari.ekan_pisteet,
                 "opponent": tuomari.tokan_pisteet,
@@ -149,9 +146,9 @@ class Pelipalvelin(BaseHTTPRequestHandler):
         if peli is None:
             return None
         tuomari = peli["tuomari"]
-        if tuomari.ekan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= 2:
+        if tuomari.ekan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= VOITON_EROVAATIMUS:
             return "player"
-        if tuomari.tokan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= 2:
+        if tuomari.tokan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= VOITON_EROVAATIMUS:
             return "opponent"
         return None
 

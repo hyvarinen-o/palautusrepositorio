@@ -12,6 +12,7 @@ const playerMoves = document.querySelector('#player-moves');
 const opponentMoveArea = document.querySelector('#opponent-move');
 const moveButtons = document.querySelectorAll('[data-move], [data-opponent-move]');
 const onlineStatus = document.querySelector('.online');
+const winCondition = document.querySelector('#win-condition');
 let selectedMove = null;
 let gameOver = false;
 
@@ -30,6 +31,7 @@ async function request(data = null) {
 
 function updateGame(game) {
   if (game.mode) modeSelect.value = game.mode;
+  winCondition.textContent = `Vähintään ${game.roundsToWin} kierrosvoittoa ja ${game.winLead} pisteen johto voittaa`;
   const multiplayer = game.mode === 'a';
   gameOver = Boolean(game.winner);
   document.querySelector('#reset').classList.toggle('reset-button-prominent', gameOver);

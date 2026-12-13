@@ -18,6 +18,7 @@ Aloitus näyttää pelin ja nollapisteet
     Element Text Should Be    css:#player-score    0
     Element Text Should Be    css:#opponent-score    0
     Element Text Should Be    css:#draw-score    0 TASAPELIÄ
+    Element Text Should Be    css:#win-condition    Vähintään 3 kierrosvoittoa ja 2 pisteen johto voittaa
 
 Helppo tekoäly pelaa ja pisteet päivittyvät
     Click Element    css:button[data-move="k"]
