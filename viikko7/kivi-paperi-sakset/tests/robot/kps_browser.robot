@@ -54,42 +54,50 @@ Tasapeli kasvattaa tasapelien määrää
     Wait Until Element Contains    css:#draw-score    1 TASAPELI
     Element Should Contain    css:.round-result    Tasapeli!
 
-Viisi kierrosvoittoa päättää pelin
+Kolme kierrosvoittoa kahden pisteen erolla päättää pelin
     Pelaa ja odota pisteisiin    s    1
     Pelaa ja odota pisteisiin    k    2
     Pelaa ja odota pisteisiin    p    3
-    Pelaa ja odota pisteisiin    s    4
-    Pelaa ja odota pisteisiin    k    5
-    Wait Until Element Contains    css:.round-result    Sinä voitit pelin viidellä kierrosvoitolla!
+    Wait Until Element Contains    css:.round-result    Sinä voitit pelin kahden pisteen erolla!
     ${reset_luokat}=    Get Element Attribute    css:#reset    class
     Should Contain    ${reset_luokat}    reset-button-prominent
     Element Should Be Disabled    css:button[data-move="k"]
     Element Should Be Disabled    css:button[data-move="p"]
     Element Should Be Disabled    css:button[data-move="s"]
-    Element Text Should Be    css:#player-score    5
+    Element Text Should Be    css:#player-score    3
 
 Peli voidaan aloittaa uudelleen voiton jälkeen
     Pelaa ja odota pisteisiin    s    1
     Pelaa ja odota pisteisiin    k    2
     Pelaa ja odota pisteisiin    p    3
-    Pelaa ja odota pisteisiin    s    4
-    Pelaa ja odota pisteisiin    k    5
-    Wait Until Element Contains    css:.round-result    Sinä voitit pelin viidellä kierrosvoitolla!
+    Wait Until Element Contains    css:.round-result    Sinä voitit pelin kahden pisteen erolla!
     Click Element    css:#reset
     Wait Until Element Contains    css:#player-score    0
     Element Should Be Enabled    css:button[data-move="k"]
     ${reset_luokat}=    Get Element Attribute    css:#reset    class
     Should Not Contain    ${reset_luokat}    reset-button-prominent
 
-Viisi tekoälyn kierrosvoittoa päättää pelin
+Kolme tekoälyn kierrosvoittoa kahden pisteen erolla päättää pelin
     Pelaa ja odota vastustajan pisteisiin    k    1
     Pelaa ja odota vastustajan pisteisiin    p    2
     Pelaa ja odota vastustajan pisteisiin    s    3
-    Pelaa ja odota vastustajan pisteisiin    k    4
-    Pelaa ja odota vastustajan pisteisiin    p    5
-    Wait Until Element Contains    css:.round-result    Tietokone voitti pelin viidellä kierrosvoitolla!
+    Wait Until Element Contains    css:.round-result    Tietokone voitti pelin kahden pisteen erolla!
     Element Should Be Disabled    css:button[data-move="k"]
-    Element Text Should Be    css:#opponent-score    5
+    Element Text Should Be    css:#opponent-score    3
+
+Peli jatkuu kunnes johdon ero on kaksi kierrosvoittoa
+    Select From List By Label    css:#mode    Kaksi pelaajaa
+    Pelaa kaksinpelissa ja odota tulosta    s    1    0
+    Pelaa kaksinpelissa ja odota tulosta    s    2    0
+    Pelaa kaksinpelissa ja odota tulosta    p    2    1
+    Pelaa kaksinpelissa ja odota tulosta    p    2    2
+    Pelaa kaksinpelissa ja odota tulosta    s    3    2
+    Element Should Be Enabled    css:button[data-move="k"]
+    ${reset_luokat}=    Get Element Attribute    css:#reset    class
+    Should Not Contain    ${reset_luokat}    reset-button-prominent
+    Pelaa kaksinpelissa ja odota tulosta    s    4    2
+    Wait Until Element Contains    css:.round-result    Pelaaja 1 voitti pelin kahden pisteen erolla!
+    Element Should Be Disabled    css:button[data-move="k"]
 
 *** Keywords ***
 Käynnistä sovellus
@@ -119,3 +127,10 @@ Pelaa ja odota vastustajan pisteisiin
     [Arguments]    ${siirto}    ${pisteet}
     Click Element    css:button[data-move="${siirto}"]
     Wait Until Element Contains    css:#opponent-score    ${pisteet}    timeout=5 s
+
+Pelaa kaksinpelissa ja odota tulosta
+    [Arguments]    ${vastustajan_siirto}    ${pelaajan_pisteet}    ${vastustajan_pisteet}
+    Click Element    css:button[data-move="k"]
+    Click Element    css:button[data-opponent-move="${vastustajan_siirto}"]
+    Wait Until Keyword Succeeds    5 s    100 ms    Element Text Should Be    css:#player-score    ${pelaajan_pisteet}
+    Element Text Should Be    css:#opponent-score    ${vastustajan_pisteet}

@@ -13,7 +13,7 @@ from tuomari import Tuomari
 WEB_DIR = Path(__file__).parent / "web"
 PELIT = {}
 SIIRROT = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-VOITTOON_TARVITTAVAT_KIERROKSET = 5
+VOITTOON_TARVITTAVAT_KIERROKSET = 3
 
 
 def uusi_peli(tyyppi):
@@ -149,9 +149,9 @@ class Pelipalvelin(BaseHTTPRequestHandler):
         if peli is None:
             return None
         tuomari = peli["tuomari"]
-        if tuomari.ekan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET:
+        if tuomari.ekan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= 2:
             return "player"
-        if tuomari.tokan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET:
+        if tuomari.tokan_pisteet >= VOITTOON_TARVITTAVAT_KIERROKSET and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= 2:
             return "opponent"
         return None
 

@@ -58,8 +58,8 @@ function updateGame(game) {
         ? (multiplayer ? 'Pelaaja 1' : 'Sinä')
         : (multiplayer ? 'Pelaaja 2' : 'Tietokone');
       const loppuviesti = voittaja === 'Sinä'
-        ? 'Sinä voitit pelin viidellä kierrosvoitolla!'
-        : `${voittaja} voitti pelin viidellä kierrosvoitolla!`;
+        ? 'Sinä voitit pelin kahden pisteen erolla!'
+        : `${voittaja} voitti pelin kahden pisteen erolla!`;
       resultIcon.textContent = '★';
       resultBox.dataset.tone = game.winner === 'player' ? 'win' : 'loss';
       resultText.textContent = loppuviesti;
